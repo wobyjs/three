@@ -78,7 +78,7 @@ consParams.meshPhysicalMaterialParameters = {
         'dispersion',
         'sheen',
         'transmission',
-    ] as const).toObject()
+    ] as const).toObject() as any,
 }
 
 

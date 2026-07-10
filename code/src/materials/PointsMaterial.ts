@@ -50,7 +50,7 @@ consParams.pointsMaterialParameters = {
         'size',
         'sizeAttenuation',
         'fog',
-    ] as const).toObject()
+    ] as const).toObject() as any,
 }
 
 

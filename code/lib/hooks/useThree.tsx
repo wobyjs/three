@@ -2,7 +2,7 @@
 /** @jsxImportSource ./jsx-runtime */
 
 import { $, $$, createContext, useContext, ObservableMaybe, Observable, Context } from 'woby'
-import type { Font } from 'three/examples/jsm/loaders/FontLoader'
+import type { Font } from 'three/examples/jsm/loaders/FontLoader.js'
 // import { Renderer } from '../../src/renderers/common/Renderer';
 import { Scene } from '../../src/scenes/Scene';
 import { Camera } from '../../src/cameras/Camera';

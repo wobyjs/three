@@ -47,7 +47,12 @@
         "noUncheckedIndexedAccess": false,
         "rootDir": "./code",
         "composite": false,
-        "typeRoots": []
+        "typeRoots": [],
+        "allowImportingTsExtensions": true,
+        "paths": {
+            "three/src/*": ["./node_modules/@types/three/src/*"],
+            "woby/dist/types/types": ["./node_modules/woby/dist/types/types.d.ts"]
+        }
     },
     "include": [
         "code/**/*",

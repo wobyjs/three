@@ -199,7 +199,7 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
         return woby3Child(() => untrack(() => component.call(component, props as P)))
     else {// String or THREE.Class based (including Three.js classes passed as functions)
         // <primitive object={threeJsInstance}> attaches a pre-created Three.js object to the scene graph
-        if (component === 'primitive') {
+        if (component as any === 'primitive') {
             return (props as any).object ?? null
         }
 
@@ -237,7 +237,7 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
 
                 // const rcp = $$$$(cp)
                 // if (checkNull && isNullR(rcp)) return undefined
-                r(getInstance(componentName, props, rcp, stack))
+                r(getInstance(componentName as any, props, rcp, stack))
                 // return getContextualInstance(component, props, cp)
             })
             return r
@@ -271,7 +271,7 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
                 // resolve constructor params 1 time,
                 // reactive constructor params but also set-able in obj instance, done in fixReactiveProps
                 resolveConstructorDefaults<K, P>(componentName, cp)
-                return untrack(getInstance(componentName, props, cp, stack))
+                return untrack(getInstance(componentName as any, props, cp, stack))
             })
             fn[SYMBOL_CLONE] = { Component: component, props }
             return fn

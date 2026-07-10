@@ -8,7 +8,7 @@ const render = (children: JSX.Child, parent: JSX.Child) => {
     if (!parent || !(parent instanceof HTMLElement)) throw new Error('Invalid parent node')
 
     parent.textContent = ''
-    return useRoot((stack, dispose) => {
+    return (useRoot as any)((stack, dispose) => {
 
         setChild(parent, children, FragmentUtils.make(), stack)
 

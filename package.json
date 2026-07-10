@@ -1,6 +1,6 @@
 {
   "name": "@woby/three",
-  "version": "0.2.94",
+  "version": "0.2.97",
   "publishConfig": {
     "access": "public"
   },
@@ -43,7 +43,7 @@
     "npmjs": "pnpm publish --access public",
     "commit": "pnpm git && pnpm bump && pnpm push",
     "release": "run-s -c commit npmjs",
-    "declaration": "tsc --project tsconfig.json --declaration --declarationMap --emitDeclarationOnly --outDir ./lib --rootDir ./code --skipLibCheck || true",
+    "declaration": "tsc --project tsconfig.json --declaration --declarationMap --emitDeclarationOnly --outDir ./lib --rootDir ./code --skipLibCheck",
     "declaration:watch": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap  --verbose --watch",
     "watch": "vite build --watch",
     "build": "run-s clean:dist build:es build:umd declaration && pnpm bump",

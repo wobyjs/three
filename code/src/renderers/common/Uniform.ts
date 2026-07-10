@@ -162,7 +162,7 @@ export type Matrix4UniformProps = Node<Matrix4Uniform, typeof Matrix4Uniform, Un
 
 declare module '../../../lib/3/defaults' {
 	interface defaults {
-		uniform: Partial<UniformArgs>,
+		uniform: Partial<{ value: any }>,
 		numberUniform: Partial<UniformArgs>,
 		vector2Uniform: Partial<UniformArgs>,
 		vector3Uniform: Partial<UniformArgs>,

@@ -22,7 +22,7 @@ export const useFrame = (fn: (state?: { gl?: any, scene?: any, camera?: any }) =
     useEffect(() => {
         $$(canvasCtxVersion)
         const canvasCtx = (window as any).__canvas3dCtx
-        if (!canvasCtx?.frames) return
+        if (!canvasCtx?.frames) return undefined
 
         const wrappedFn = () => fn({
             gl: canvasCtx.renderers?.[0],
