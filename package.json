@@ -1,6 +1,6 @@
 {
   "name": "@woby/three",
-  "version": "0.2.97",
+  "version": "0.2.100",
   "publishConfig": {
     "access": "public"
   },
@@ -19,11 +19,13 @@
       "default": "./dist/woby3.umd.js"
     },
     "./jsx-runtime": {
+      "types": "./lib/jsx-runtime.d.ts",
       "import": "./dist/jsx-runtime.es.js",
       "require": "./dist/jsx-runtime.es.js",
       "default": "./dist/woby3.umd.js"
     },
     "./jsx-dev-runtime": {
+      "types": "./lib/jsx-dev-runtime.d.ts",
       "import": "./dist/jsx-dev-runtime.es.js",
       "require": "./dist/jsx-dev-runtime.es.js",
       "default": "./dist/woby3.umd.js"
@@ -43,7 +45,12 @@
     "npmjs": "pnpm publish --access public",
     "commit": "pnpm git && pnpm bump && pnpm push",
     "release": "run-s -c commit npmjs",
-    "declaration": "tsc --project tsconfig.json --declaration --declarationMap --emitDeclarationOnly --outDir ./lib --rootDir ./code --skipLibCheck",
+    "declaration": "tsc --project tsconfig.declarations.json --pretty false",
+    "typecheck:runtime": "tsc --project tsconfig.runtime.json --noEmit --pretty false",
+    "typecheck:public": "tsc --project tsconfig.public-api.json --pretty false",
+    "build:stage": "node tools/sync-public-artifacts.mjs stage",
+    "build:check": "node tools/sync-public-artifacts.mjs check",
+    "build:apply": "node tools/sync-public-artifacts.mjs apply",
     "declaration:watch": "tsc --build --force --declaration --emitDeclarationOnly --declarationMap  --verbose --watch",
     "watch": "vite build --watch",
     "build": "run-s clean:dist build:es build:umd declaration && pnpm bump",
@@ -69,7 +76,7 @@
     "clean:all": "run-p clean:index clean:3types clean:3 clean:dist clean:examples clean:jsx clean:jsx:dev clean:lib clean:src clean:3ts clean:3dts clean:dts clean:js",
     "release:automatic": "semantic-release --extends ../semantic-release.config.js",
     "commit:help": "echo 'Usage: pnpm run commit' && echo 'This will start the commitizen wizard to create a conventional commit.' && echo 'Follow the prompts to enter commit type, scope, and message.'",
-    "test": "tsx test/three.test.ts && tsx test/controls.test.ts && tsx test/geometries.test.ts && tsx test/lines.test.ts && tsx test/math.test.ts && tsx test/misc.test.ts && tsx test/effects.test.ts && tsx test/postprocessing.test.ts && tsx test/renderers.test.ts && tsx test/objects.test.ts && tsx test/helpers.test.ts && tsx test/modifiers.test.ts && tsx test/loaders.test.ts && tsx test/jsx.test.tsx",
+    "test": "tsx test/three.test.ts && tsx test/controls.test.ts && tsx test/geometries.test.ts && tsx test/lines.test.ts && tsx test/math.test.ts && tsx test/misc.test.ts && tsx test/effects.test.ts && tsx test/postprocessing.test.ts && tsx test/renderers.test.ts && tsx test/objects.test.ts && tsx test/helpers.test.ts && tsx test/modifiers.test.ts && tsx test/loaders.test.ts && tsx test/jsx.test.tsx && tsx test/frameLoop.test.ts && tsx test/frameLifecycle.test.ts && tsx test/controlActivity.test.ts && tsx test/asyncConstructor.test.ts && tsx test/intrinsicControls.test.ts && tsx test/renderRegistration.test.ts",
     "test:e2e": "playwright test",
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report"
@@ -86,28 +93,28 @@
   "author": "Tan Jee Han",
   "license": "MIT",
   "devDependencies": {
-    "3d-tiles-renderer": "^0.4.28",
-    "@playwright/test": "^1.60.0",
-    "@rollup/plugin-alias": "^6.0.0",
-    "@tailwindcss/vite": "^4.3.0",
-    "autoprefixer": "^10.5.0",
+    "3d-tiles-renderer": "^0.5.4",
+    "@playwright/test": "^1.65.1",
+    "@rollup/plugin-alias": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "autoprefixer": "^10.7.1",
     "madge": "^8.0.0",
-    "tailwindcss": "^4.3.0",
-    "vite": "^8.0.14",
-    "vite-plugin-dts": "^5.0.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0",
+    "vite-plugin-dts": "^5.1.2",
     "web-ifc-three": "^0.0.126"
   },
   "peerDependencies": {
-    "@types/three": "^0.173.0",
+    "@types/three": "^0.180.0",
     "@woby/use": "workspace:../use",
-    "three": "^0.173.0",
+    "three": "^0.180.0",
     "woby": "workspace:../woby"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.3.0",
-    "@three.ez/batched-mesh-extensions": "^0.0.11",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@three.ez/batched-mesh-extensions": "^0.0.12",
     "@three.ez/simplify-geometry": "^0.0.1",
-    "postcss": "^8.5.15",
-    "three-mesh-bvh": "^0.9.10"
+    "postcss": "^8.5.34",
+    "three-mesh-bvh": "^0.9.18"
   }
 }
