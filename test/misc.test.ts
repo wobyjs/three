@@ -11,7 +11,7 @@ import '../code/examples/jsm/misc/MorphBlendMesh'
 import { consParams, objProps, defaults } from '../code/lib/3/index'
 import { Three } from '../code/lib/3/three'
 import { ok } from 'node:assert/strict'
-import { Timer } from 'three/examples/jsm/misc/Timer.js'
+import { Timer } from 'three/src/core/Timer.js'
 
 let passed = 0
 let failed = 0

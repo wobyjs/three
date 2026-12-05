@@ -1,0 +1,29 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "noEmitOnError": true,
+        "declaration": false,
+        "declarationMap": false,
+        "allowImportingTsExtensions": false,
+        "rewriteRelativeImportExtensions": true,
+        "rootDir": "./code",
+        "outDir": "./.public-stage/runtime",
+        "paths": {
+            "three/src/*": ["./node_modules/@types/three/src/*"],
+            "woby/dist/types/types": ["./node_modules/woby/dist/types/types.d.ts"],
+            "@woby/three/jsx-runtime": ["./code/lib/jsx/jsx-runtime.tsx"],
+            "@woby/three/jsx-dev-runtime": ["./code/lib/jsx/jsx-dev-runtime.tsx"]
+        }
+    },
+    "include": [],
+    "files": [
+        "code/global.d.ts",
+        "code/process.d.ts",
+        "code/lib/index.tsx",
+        "code/lib/jsx/jsx-runtime.tsx",
+        "code/lib/jsx/jsx-dev-runtime.tsx",
+        "code/examples/jsm/controls/MapControls.ts"
+    ],
+    "exclude": []
+}

@@ -296,12 +296,15 @@ test('<scene /> creates Scene (isScene=true)', () => {
     ok(scene?.isScene === true)
 })
 
-test('<scene /> registers scene in ctx.scenes', () => {
+test('<scene /> registers scene in ctx.scenes', async () => {
     const ctx = makeCtx()
     useRoot(() => withCtx(ctx, () => {
         // @ts-ignore
         ;(<scene /> as any)()
     }))
+    // Scene registration into ctx.scenes happens in a deferred useEffect (getInstance),
+    // which woby flushes asynchronously — wait a tick before asserting.
+    await new Promise<void>(res => setTimeout(res, 100))
     strictEqual(ctx.scenes.length, 1)
     ok((ctx.scenes[0] as any).isScene === true)
 })

@@ -8,4 +8,5 @@ jsx/
 lib/
 src/**
 3.*
-3.*.*
+3.*.*.public-stage/
+test/browser-frame-loop/*.png

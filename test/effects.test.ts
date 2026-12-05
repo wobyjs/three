@@ -7,7 +7,6 @@ import '../code/examples/jsm/effects/StereoEffect'
 import '../code/examples/jsm/effects/OutlineEffect'
 import '../code/examples/jsm/effects/AsciiEffect'
 import '../code/examples/jsm/effects/ParallaxBarrierEffect'
-import '../code/examples/jsm/effects/PeppersGhostEffect'
 
 import { consParams, objProps, defaults } from '../code/lib/3/index'
 import { Three } from '../code/lib/3/three'
@@ -64,8 +63,7 @@ test('asciiEffect consParams includes renderer', () => ok((consParams as any).as
 console.log('\neffects — ParallaxBarrierEffect')
 checkRegistration('parallaxBarrierEffect', 'ParallaxBarrierEffect')
 
-console.log('\neffects — PeppersGhostEffect')
-checkRegistration('peppersGhostEffect', 'PeppersGhostEffect')
+// three r0.180: PeppersGhostEffect removed from examples/jsm/effects
 
 Promise.all(asyncTests).then(() => {
     const total = passed + failed

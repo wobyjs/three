@@ -70,7 +70,8 @@ test('roundedBoxGeometry consParams includes radius', () => ok((consParams as an
 test('RoundedBoxGeometry instantiation', () => {
     const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.1)
     ok(geo !== undefined)
-    strictEqual(geo.type, 'BoxGeometry')
+    // three r0.180: RoundedBoxGeometry sets its own type (previously inherited 'BoxGeometry')
+    strictEqual(geo.type, 'RoundedBoxGeometry')
     geo.dispose()
 })
 

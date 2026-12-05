@@ -381,6 +381,112 @@ The JSX API mirrors Three.js class properties directly. For component props, ref
 
 For JSX-specific patterns, see the [examples below](#basic-usage-threejs-vs-wobythree) and the [demo repository](https://github.com/wobyjs/three-demo).
 
+## Frame-loop scheduling
+
+`Canvas3D` accepts `frameloop?: ObservableMaybe<'always' | 'demand'>`.
+The default is `'always'`, preserving continuous rendering. In `'demand'`
+mode the canvas renders only when invalidated or while work remains active.
+The mode can be a Woby observable and changed without recreating the canvas.
+
+```tsx
+import { $, Canvas3D, useThree } from '@woby/three'
+
+const mode = $<'always' | 'demand'>('demand')
+
+function SceneActions() {
+    // Capture the owning canvas during component setup, not inside a later event.
+    const ctx = useThree()
+    const onAssetReady = () => {
+        // After changing a Three.js object imperatively, request another frame.
+        ctx.invalidate?.()
+    }
+    // Pass onAssetReady to an external asset loader or event handler.
+    return null
+}
+
+const view = <Canvas3D frameloop={mode}><SceneActions /></Canvas3D>
+```
+
+`ctx.beginActivity?.()` returns an idempotent end-activity function. Capture
+`ctx` during component setup, acquire a lease while animation or other
+continuous work is active, and release it when that work finishes or its
+owner disposes. `useFrame` subscribes a callback, but **does not itself keep
+demand mode awake**. A callback which needs continuous animation must pair
+its work with an activity lease or explicitly invalidate subsequent frames.
+The context fields are optional for legacy manually constructed contexts.
+
+OrbitControls and MapControls invalidate on changes, remain active during
+interaction or enabled auto-rotation, and continue damping frames only
+while their verified `update()` result reports movement. Once settled,
+demand mode returns to idle. External asset completion, direct Three.js
+mutations, and screenshot/capture preparation should call the captured
+`ctx.invalidate?.()`; not every external mutation is observable. Demand
+mode reduces idle frame work, not the cost of an actively rendering scene.
+A capture must wait for the requested frame/asset completion; scheduling
+invalidation is not a synchronous draw or a capture-ready guarantee.
+There is no `advance`, `useInvalidate`, or `noRender` API in this contract.
+
+## Maintainer build and public exports
+
+Canonical runtime sources are `code/lib/index.tsx` and
+`code/lib/jsx/{jsx-runtime,jsx-dev-runtime}.tsx`, not the legacy
+`code/index.ts`. `tsconfig.runtime.json` starts from those runtime roots and
+includes their transitive imports, the browser ambient declarations, and
+MapControls as an explicit public control-wrapper root.
+`tsconfig.declarations.json` uses exactly that graph for declaration emit.
+It does not compile unrelated demos or unreferenced addon files. TypeScript
+errors stop emit and must be fixed, not ignored.
+
+Use the explicit **no-version-bump, stage-first** workflow from this package:
+
+```sh
+pnpm typecheck:runtime
+pnpm test
+pnpm build:stage
+# Use the temporary stage directory printed by build:stage:
+pnpm build:check -- "<stage-directory>"
+# Review the proposed artifact paths before applying:
+pnpm build:apply -- "<stage-directory>"
+pnpm typecheck:public
+```
+
+`build:stage` compiles runtime JavaScript and declarations, creates ES and
+UMD bundles in a fresh OS temporary directory, then type-checks a consumer
+fixture through the staged package's real exports, first with declarations
+alone and then with matching public source counterparts. It does not replace
+`dist/`, `lib/`, `src/`, or `examples/`. A failed stage has no valid manifest
+and cannot be applied. `declaration` alone also writes only staging output
+under `.public-stage/declarations`; it does not synchronize public files.
+
+The sync script maps emitted `code/lib/` modules to public `lib/` (including
+`lib/components/`, `lib/hooks/`, and **`lib/index.d.ts`**), `code/src/` to
+`src/`, and imported `code/examples/jsm/` wrappers to `examples/jsm/`.
+Shared `three-types` declarations remain at the package root so relative
+imports retain their meaning. Declaration maps are rebased to canonical
+sources. Matching `.ts`/`.tsx` counterparts are synchronized only for emitted
+modules because TypeScript resolves existing source before `.d.ts` files for
+JavaScript deep imports. JSX type exports point to forwarding declarations
+in `lib/` which reference the same canonical `lib/jsx/` modules used by the
+bundles.
+
+Before proposing replacements, the script reads each current public target.
+`build:check` verifies staged hashes, current target hashes, and the source
+and configuration snapshot. `build:apply` repeats those checks before any
+write and replaces only manifest-listed files. Changed source or target
+files require a new stage. Unrelated files, older chunks, and unreferenced
+public modules are preserved; there is no broad tree cleanup or deletion.
+Stage output ordering is deterministic for unchanged inputs.
+
+The consumer fixture `test/public-api.types.tsx` verifies root and deep
+`Canvas3D`/`useThree` imports, both JSX runtime exports, reactive frame-loop
+props, and rejection of unsupported modes. `typecheck:public` checks the
+current public files; it may fail until a reviewed stage has been applied
+if those files are stale.
+
+Do **not** use the legacy aggregate `pnpm build` for a no-bump sync: that
+script still cleans `dist/` and increments the package version. The
+stage/check/apply workflow neither bumps nor publishes the package.
+
 ## Support This Project
 If you find this project valuable and would like to support its development, please consider sponsoring. Your support will enable me to dedicate more time to improving and maintaining this project.
 
