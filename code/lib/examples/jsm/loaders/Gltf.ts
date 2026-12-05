@@ -1,5 +1,5 @@
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader"
-import { GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader"
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js"
+import { GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { useMemo, $, $$, ObservableReadonly, Ref, ObservableMaybe } from "woby"
 import { useLoader, useRenderers } from "../../../hooks"
 import { Object3DEventMap } from "three/src/core/Object3D"

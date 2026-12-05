@@ -1,11 +1,14 @@
 import { Node } from '../../../three-types'
 import ShadowNode, {
 	shadow,
+} from 'three/src/nodes/lighting/ShadowNode.js'
+// Shadow filters moved to ShadowFilterNode.js in three r178+
+import {
 	BasicShadowFilter,
 	PCFShadowFilter,
 	PCFSoftShadowFilter,
 	VSMShadowFilter
-} from 'three/src/nodes/lighting/ShadowNode.js'
+} from 'three/src/nodes/lighting/ShadowFilterNode.js'
 export * from 'three/src/nodes/lighting/ShadowNode.js'
 import { Three } from '../../../lib/3/three'
 import { consParams } from '../../../lib/3/consParams'

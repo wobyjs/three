@@ -1,11 +1,13 @@
 // / <reference path="../jsx" />
 /** @jsxImportSource @woby/three */
 
-import { $$, $, useEffect, type JSX, isObservable, callStack, defaults as wobyDefaults, SYMBOL_CONTEXT_WRAP, setPendingContextWrap } from "woby"
+import { $$, $, useEffect, useCleanup, type JSX, type ObservableMaybe, isObservable, callStack, defaults as wobyDefaults, SYMBOL_CONTEXT_WRAP, setPendingContextWrap } from "woby"
+import { createFrameLoop } from '../hooks/frameLoop'
 import { setNestedValue, } from "../three/fixReactiveProps"
 
 import { ThreeContext, bumpCanvasCtxVersion } from "../hooks/useThree"
-import { context, createElement, HTMLAttributes } from 'woby'
+import { context, createElement } from 'woby'
+type HTMLAttributes<T extends EventTarget> = JSX.HTMLAttributes<T>
 
 // type Observable2Maybe<T> = {
 //     [K in keyof T]: T[K] extends Observable<infer U>
@@ -17,6 +19,7 @@ import { context, createElement, HTMLAttributes } from 'woby'
 
 export type Canvas3DProps = {
     children?: JSX.Child,
+    frameloop?: ObservableMaybe<'always' | 'demand'>,
     // noRender?: ObservableMaybe<boolean>
     // background?: ObservableMaybe<string | number | Color | Texture | CubeTexture>
 } //& Partial<Observable2Maybe<ThreeContextType>>
@@ -77,24 +80,33 @@ export type Canvas3DProps = {
 // Define default props for the custom element
 const def = () => ({
     // Canvas3D accepts HTML div attributes
+    frameloop: $<'always' | 'demand'>('always'),
 })
 
 // Create the Woby component with defaults (keeping original Canvas3D name)
-export const Canvas3D = wobyDefaults(def, (props: HTMLAttributes<HTMLDivElement>) => {
+export const Canvas3D: (props: HTMLAttributes<HTMLDivElement> & Canvas3DProps) => JSX.Element = wobyDefaults<HTMLAttributes<HTMLDivElement> & Canvas3DProps>(def, (props) => {
     const children = isObservable(props.children) ? $$(props.children) as JSX.Child : props.children
     // const meta = !isObservable(props.children) && !Array.isArray(props.children) ? (props.children ? [getMeta(props.children)] : []) : [$$(props.children)].flat().filter(r => !!r).map(c => getMeta(c as any))
     // const meta = !Array.isArray(children) ? (children ? [getMeta(children)] : []) : [children].flat().filter(r => !!r).map(c => getMeta(c as any))
 
     const r = {}
 
-    const { children: useless, ...remainingProps } = props
+    const { children: useless, frameloop, ...remainingProps } = props
 
     Object.keys(remainingProps).forEach((k) => {
         if (k.includes("-"))
             setNestedValue(r, k, remainingProps[k])
     })
 
-    const ctx = { frames: [], scenes: [], cameras: [], renderers: [], update: $(0) }
+    const frames: (() => void | Promise<unknown>)[] = []
+    const frameLoop = createFrameLoop(frames, { mode: $$(frameloop) ?? 'always' })
+    const ctx = { frames, scenes: [], cameras: [], renderers: [], update: $(0), frameLoop,
+        invalidate: frameLoop.invalidate, beginActivity: frameLoop.beginActivity }
+    useEffect(() => { frameLoop.setMode($$(frameloop) ?? 'always') })
+    useCleanup(() => {
+        frameLoop.dispose()
+        if ((window as any).__canvas3dCtx === ctx) delete (window as any).__canvas3dCtx
+    })
     if (typeof window !== 'undefined') (window as any).__canvas3dCtx = ctx
     const containerEl = $<HTMLDivElement | null>(null)
 
@@ -114,6 +126,7 @@ export const Canvas3D = wobyDefaults(def, (props: HTMLAttributes<HTMLDivElement>
             ctx.renderers.forEach((r: any) => {
                 if (typeof r.setSize === 'function') r.setSize(rect.width, rect.height)
             })
+            ctx.invalidate()
         }
     }
 
@@ -145,7 +158,7 @@ export const Canvas3D = wobyDefaults(def, (props: HTMLAttributes<HTMLDivElement>
     // Re-size when the container element itself resizes
     useEffect(() => {
         const el = $$(containerEl)
-        if (!el) return
+        if (!el) return undefined
         const observer = new ResizeObserver(() => resizeRenderers())
         observer.observe(el)
         return () => observer.disconnect()

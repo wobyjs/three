@@ -1,41 +1,41 @@
-import { $$, useContext, useEffect } from "woby"
+import { $$, useContext, useEffect, useCleanup } from "woby"
 import { useThree, ThreeContext, canvasCtxVersion } from "./useThree"
 
 export const useFrames = () => useThree('frames')
 
 export const useFrame = (fn: (state?: { gl?: any, scene?: any, camera?: any }) => void) => {
-    // Sync path: only works inside Canvas3D's ThreeContext provider.
-    // Use useContext directly (no global fallback) to avoid pushing to a stale ctx.
-    const ctx = $$(useContext(ThreeContext) as any)
-    if (ctx?.frames) {
+    let disposed = false
+    let remove: (() => void) | undefined
+    const register = (ctx: any) => {
+        if (disposed || !ctx?.frames) return
         const frames = ctx.frames
         const wrappedFn = () => fn({ gl: ctx.renderers?.[0], scene: ctx.scenes?.[0], camera: ctx.cameras?.[0] })
         frames.push(wrappedFn)
-        return () => {
+        ctx.invalidate?.()
+        remove = () => {
             const index = frames.indexOf(wrappedFn)
             if (index > -1) frames.splice(index, 1)
+            ctx.invalidate?.()
         }
     }
+    const dispose = () => {
+        if (disposed) return
+        disposed = true
+        remove?.()
+        remove = undefined
+    }
+    useCleanup(dispose)
 
-    // Not inside ThreeContext provider (demo component outside Canvas3D).
-    // Defer to useEffect which runs after Canvas3D's synchronous init sets window.__canvas3dCtx.
-    useEffect(() => {
+    // Prefer the provider; the global context remains a legacy fallback only.
+    const ctx = $$(useContext(ThreeContext) as any)
+    if (ctx?.frames) register(ctx)
+    else useEffect(() => {
         $$(canvasCtxVersion)
-        const canvasCtx = (window as any).__canvas3dCtx
-        if (!canvasCtx?.frames) return undefined
-
-        const wrappedFn = () => fn({
-            gl: canvasCtx.renderers?.[0],
-            scene: canvasCtx.scenes?.[0],
-            camera: canvasCtx.cameras?.[0],
-        })
-        canvasCtx.frames.push(wrappedFn)
-
-        return () => {
-            const index = canvasCtx.frames.indexOf(wrappedFn)
-            if (index > -1) canvasCtx.frames.splice(index, 1)
-        }
+        remove?.()
+        remove = undefined
+        register((window as any).__canvas3dCtx)
+        return () => { remove?.(); remove = undefined }
     })
 
-    return () => {}
+    return dispose
 }

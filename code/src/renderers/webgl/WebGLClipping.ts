@@ -38,19 +38,6 @@ declare module '../../../lib/3/objProps' {
 
 
 
-const webglCubeMaps = ([
-    'renderer',
-] as const).distinct()
-consParams.webglCubeMaps = webglCubeMaps
-
-
-
-const _webglCubeMaps = ([
-] as const).distinct()
-objProps.webglCubeMaps = _webglCubeMaps
-
-
-
 const webglClipping = ([
     'properties',
     'uniform',

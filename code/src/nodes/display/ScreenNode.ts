@@ -1,5 +1,5 @@
 import { Node } from '../../../three-types'
-import ScreenNode, { screenUV, screenSize, screenCoordinate, viewport, viewportSize, viewportCoordinate, viewportUV, viewportResolution, viewportTopLeft, viewportBottomLeft } from 'three/src/nodes/display/ScreenNode.js'
+import ScreenNode, { screenUV, screenSize, screenCoordinate, viewport, viewportSize, viewportCoordinate, viewportUV, viewportResolution } from 'three/src/nodes/display/ScreenNode.js'
 export * from 'three/src/nodes/display/ScreenNode.js'
 import { Three } from '../../../lib/3/three'
 import { consParams } from '../../../lib/3/consParams'
@@ -21,9 +21,7 @@ declare module '../../../lib/3/three'
 		viewportUV: typeof viewportUV,
 
 		// Deprecated TSL Constants
-		viewportResolution: typeof viewportResolution,
-		viewportTopLeft: typeof viewportTopLeft,
-		viewportBottomLeft: typeof viewportBottomLeft
+		viewportResolution: typeof viewportResolution
 	}
 }
 
@@ -37,8 +35,6 @@ Three.viewportSize = viewportSize
 Three.viewportCoordinate = viewportCoordinate
 Three.viewportUV = viewportUV
 Three.viewportResolution = viewportResolution
-Three.viewportTopLeft = viewportTopLeft
-Three.viewportBottomLeft = viewportBottomLeft
 
 declare module 'woby' {
 	namespace JSX {

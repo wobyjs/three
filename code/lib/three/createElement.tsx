@@ -1,6 +1,6 @@
 /* IMPORT */
-import { $, $$, untrack, useEffect, useMemo, createElement as ce, type JSX, callStack, SYMBOL_CLONE, } from "woby"
-import { isFunction, isPromiseR, toUpper, awaitAll, woby3Child, isObservableR, isNullR, isFunctionR } from "../utils"
+import { $, $$, untrack, useEffect, useCleanup, createElement as ce, type JSX, callStack, SYMBOL_CLONE, } from "woby"
+import { isFunction, isPromise, isPromiseR, toUpper, awaitAll, woby3Child, isObservableR, isNullR, isFunctionR } from "../utils"
 import { Three } from "../3/three"
 import { extractProps2constructor, resolveConstructorDefaults } from "./extractProps2constructor"
 import { getInstance } from "./getInstance"
@@ -199,17 +199,18 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
         return woby3Child(() => untrack(() => component.call(component, props as P)))
     else {// String or THREE.Class based (including Three.js classes passed as functions)
         // <primitive object={threeJsInstance}> attaches a pre-created Three.js object to the scene graph
-        if (component as any === 'primitive') {
+        if ((component as string) === 'primitive') {
             return (props as any).object ?? null
         }
 
-        // Strip 'three-' prefix from custom elements and convert to PascalCase
+        // Strip 'three-' prefix from custom elements and convert to camelCase
+        // (registry keys — consParams/objProps/getInstance — are camelCase; cname below re-uppercases for Three[])
         let componentName = component as string
         if (typeof component === 'string' && component.startsWith('three-')) {
-            // Convert kebab-case to PascalCase: three-webgl-renderer -> WebGLRenderer
+            // Convert kebab-case to camelCase: three-mesh-standard-material -> meshStandardMaterial
             componentName = componentName.slice(6)
                 .split('-')
-                .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+                .map((part, i) => i === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1))
                 .join('')
         } else if (isFunction(component)) {
             // If component is a Three.js class function, use its name
@@ -237,32 +238,51 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
 
                 // const rcp = $$$$(cp)
                 // if (checkNull && isNullR(rcp)) return undefined
-                r(getInstance(componentName as any, props, rcp, stack))
+                r(getInstance(componentName as K, props, rcp, stack))
                 // return getContextualInstance(component, props, cp)
             })
             return r
         }
         else if (isPromiseR(cp)) {
-            return useMemo(() => {
-                //wrapSymbol(() => untrack(() =>
-                const r = $();
-                r[SYMBOL_CLONE] = { Component: component, props }
-                ;(async () => {
-                    const rcp = await awaitAll(cp)
-
-                    if (!Three[cname]) {
-                        console.error(`Three['${cname}'] not found, please register it`)
-                        return
+            const r = $()
+            const resolved = $<{ params: any, props: any }>()
+            let cancelled = false
+            r[SYMBOL_CLONE] = { Component: component, props }
+            useCleanup(() => { cancelled = true })
+            // Registered synchronously in the constructor's owner/context. Late
+            // Promise continuations only write data, never call ambient hooks.
+            useEffect(() => {
+                const value = $$(resolved)
+                if (cancelled || !value) return
+                if (!Three[cname]) {
+                    console.error(`Three['${cname}'] not found, please register it`)
+                    return
+                }
+                untrack(() => {
+                    resolveConstructorDefaults<K, P>(componentName, value.params)
+                    // Constructor-only props must no longer contain the original
+                    // Promise: fixReactiveProps would otherwise write it back.
+                    const resolvedProps = { ...props }
+                    // Argument extraction has already copied named args into props.
+                    // Resolve their Promise values without mutating caller props.
+                    for (const key of Object.keys(resolvedProps)) {
+                        if (key in value.props) resolvedProps[key] = value.props[key]
                     }
-
-                    //   await awaitAll(props, objProps[component as string])
-
-                    extractProps2constructor(componentName, props as any)
-                    r(getInstance(componentName as any, props, rcp, stack))
-                })()
-
-                return r
+                    r(getInstance(componentName as K, resolvedProps, value.params, stack))
+                })
             })
+            // awaitAll traverses enumerable prototype helpers on arrays. Resolve
+            // a plain indexed copy, then restore the constructor's array shape.
+            const isArray = Array.isArray(cp)
+            const input = Object.assign({}, cp)
+            const promiseProps = Object.fromEntries(Object.keys(props)
+                .filter(key => isPromise(props[key]))
+                .map(key => [key, props[key]]))
+            void Promise.all([awaitAll(input), awaitAll(promiseProps)]).then(([params, resolvedProps]) => {
+                if (cancelled) return
+                resolved({ params: isArray ? Array.from({ length: (cp as any[]).length }, (_, i) => params[i]) : params, props: resolvedProps })
+            }).catch(error => { if (!cancelled) console.error(error) })
+            return r
             // })), SYMBOL_UNTRACKED_UNWRAPPED, HAS_PROMISE)
         }
 
@@ -271,7 +291,7 @@ export const createElement = <K extends (keyof JSX.IntrinsicElements & keyof con
                 // resolve constructor params 1 time,
                 // reactive constructor params but also set-able in obj instance, done in fixReactiveProps
                 resolveConstructorDefaults<K, P>(componentName, cp)
-                return untrack(getInstance(componentName as any, props, cp, stack))
+                return untrack(getInstance(componentName as K, props, cp, stack))
             })
             fn[SYMBOL_CLONE] = { Component: component, props }
             return fn

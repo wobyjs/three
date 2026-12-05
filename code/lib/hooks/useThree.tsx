@@ -2,6 +2,7 @@
 /** @jsxImportSource ./jsx-runtime */
 
 import { $, $$, createContext, useContext, ObservableMaybe, Observable, Context } from 'woby'
+import type { FrameLoop } from './frameLoop'
 import type { Font } from 'three/examples/jsm/loaders/FontLoader.js'
 // import { Renderer } from '../../src/renderers/common/Renderer';
 import { Scene } from '../../src/scenes/Scene';
@@ -14,7 +15,10 @@ export type Unobservable<T> = T extends ObservableMaybe<infer U> ? U : T;
 export type ToObservableMaybe<T> = T extends Observable<infer U> ? ObservableMaybe<U> : T;
 
 export type ThreeContextType = {
-    frames?: (() => void)[],
+    frames?: (() => void | Promise<unknown>)[],
+    invalidate?: () => void,
+    beginActivity?: () => () => void,
+    frameLoop?: FrameLoop,
     fonts?: Record<string, Observable<Font>>,
     renderers?: Renderer[],
     scenes?: Scene[],

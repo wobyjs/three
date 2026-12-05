@@ -2,7 +2,7 @@
 /** @jsxImportSource ./jsx-runtime */
 
 import { $, } from 'woby'
-import { FontLoader } from 'three/examples/jsm/loaders/FontLoader'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
 import { useThree } from "./useThree"
 
 

@@ -45,7 +45,7 @@ declare module '../../lib/3/objProps' {
 
 
 consParams.meshPhysicalMaterialParameters = {
-    ...(consParams.meshStandardMaterialParameters ?? []),
+    ...consParams.meshStandardMaterialParameters,
     ...(['anisotropyRotation',
         'anisotropyMap',
         'clearcoatMap',
@@ -78,9 +78,8 @@ consParams.meshPhysicalMaterialParameters = {
         'dispersion',
         'sheen',
         'transmission',
-    ] as const).toObject() as any,
+    ] as const).toObject() as WrapAsString<MeshPhysicalMaterialParameters>,
 }
-
 
 consParams.meshPhysicalMaterial = { ...consParams.meshPhysicalMaterialParameters }
 

@@ -43,14 +43,14 @@ declare module '../../lib/3/objProps' {
 
 
 consParams.pointsMaterialParameters = {
-    ...(consParams.materialParameters ?? []),
+    ...consParams.materialParameters,
     ...(['color',
         'map',
         'alphaMap',
         'size',
         'sizeAttenuation',
         'fog',
-    ] as const).toObject() as any,
+    ] as const).toObject() as WrapAsString<any>,
 }
 
 

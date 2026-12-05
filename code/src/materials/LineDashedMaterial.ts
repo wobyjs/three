@@ -46,7 +46,7 @@ declare module '../../lib/3/objProps' {
 consParams.lineDashedMaterialParameters = (['scale',
     'dashSize',
     'gapSize',
-] as const).toObject()
+] as const).toObject() as WrapAsString<LineDashedMaterialParameters>
 
 
 consParams.lineDashedMaterial = {
@@ -56,7 +56,7 @@ consParams.lineDashedMaterial = {
         'dashSize',
         'gapSize',
     ] as const).toObject(),
-}
+} as WrapAsString<LineDashedMaterialParameters>
 
 
 

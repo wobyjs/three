@@ -1,11 +1,12 @@
 import { useEffect, $$, Observable, ObservableMaybe } from 'woby'
 import { checkCamera, checkRenderer, useCameras, useFrame, useRenderers, useThree } from '../../../hooks'
-import { OrbitControls as orbitControls } from 'three/examples/jsm/controls/OrbitControls'
+import { OrbitControls as orbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { OrbitControlsProps } from '../../../../examples/jsm/controls/OrbitControls'
 import { fixReactiveProps } from '../../../three/fixReactiveProps'
 import '../../../../examples/jsm/controls/OrbitControls'
 // import { /* customElement, defaults as wobyDefaults, */ $ } from 'woby'
 import { Three } from '../../../3/three'
+import { createControlActivity } from '../../../hooks/controlActivity'
 
 // Register in Three object
 Three['orbit-controls'] = orbitControls
@@ -33,7 +34,7 @@ Three['orbit-controls'] = orbitControls
 // }
 
 
-export function OrbitControls({ camera, domElement, enableDamping, ...props }: OrbitControlsProps) {
+export function OrbitControls({ camera, domElement, enableDamping, enabled, autoRotate, ...props }: OrbitControlsProps) {
     useEffect((stack) => {
         const ctx = useThree()
         $$(ctx.update)
@@ -54,12 +55,24 @@ export function OrbitControls({ camera, domElement, enableDamping, ...props }: O
 
         cameraControls.enableDamping = $$(enableDamping)
 
-        if (cameraControls.enableDamping == true)
-            useFrame(() => { cameraControls.update() })
-        else
-            cameraControls.update()
+        const activity = createControlActivity(cameraControls, ctx, true)
+        useEffect(() => {
+            cameraControls.enabled = $$(enabled) ?? true
+            cameraControls.autoRotate = $$(autoRotate) ?? false
+            activity.syncActivity()
+        })
 
-        return () => cameraControls.dispose()
+        // Keep this callback after property/user callback registration. Its
+        // identity is stable even when autoRotate wakes an otherwise idle canvas.
+        useFrame(() => {
+            if (cameraControls.enableDamping || cameraControls.autoRotate) activity.update()
+        })
+        if (cameraControls.enableDamping != true) activity.update()
+
+        return () => {
+            activity.dispose()
+            cameraControls.dispose()
+        }
     })
     return null
 }

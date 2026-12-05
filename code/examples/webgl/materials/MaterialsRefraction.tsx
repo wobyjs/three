@@ -7,7 +7,7 @@ import { Refractor } from '@woby/three/examples/jsm/objects/Refractor'
 import { WaterRefractionShader } from '@woby/three/examples/jsm/shaders/WaterRefractionShader'
 import { Color, TextureLoader, RepeatWrapping } from 'three'
 import * as THREE from 'three'
-import { Timer } from 'three/examples/jsm/misc/Timer.js'
+import { Timer } from 'three/src/core/Timer.js'
 
 // Import wrappers for registration
 import '@woby/three/src/geometries/PlaneGeometry'

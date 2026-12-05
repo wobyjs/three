@@ -91,7 +91,7 @@ consParams.lineBasicMaterialParameters = {
         'linecap',
         'linejoin',
     ] as const).toObject()
-}
+} as WrapAsString<LineBasicMaterialParameters>
 
 
 

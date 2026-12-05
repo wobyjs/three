@@ -1,6 +1,7 @@
 ﻿import { Node } from '../../../three-types'
-import { Timer } from 'three/examples/jsm/misc/Timer.js'
-export * from 'three/examples/jsm/misc/Timer.js'
+// three r0.180: Timer moved from examples/jsm/misc/ to src/core/
+import { Timer } from 'three/src/core/Timer.js'
+export * from 'three/src/core/Timer.js'
 
 import { Three } from '../../../lib/3/three'
 import { consParams } from '../../../lib/3/consParams'

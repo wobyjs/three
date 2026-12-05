@@ -5,7 +5,7 @@ import { $, $$, useEffect, useThree } from '@woby/three'
 import { FirstPersonControls } from 'three/examples/jsm/controls/FirstPersonControls.js'
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js'
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { Timer } from 'three/examples/jsm/misc/Timer.js'
+import { Timer } from 'three/src/core/Timer.js'
 import * as THREE from 'three'
 
 export const WebglGeometryMinecraft = () => {

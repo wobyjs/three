@@ -37,7 +37,6 @@ declare module '../../../lib/3/three'
 		nodeProxy: typeof TSL.nodeProxy,
 		nodeImmutable: typeof TSL.nodeImmutable,
 		Fn: typeof TSL.Fn,
-		tslFn: typeof TSL.tslFn,
 
 		// Type Constructors
 		color: typeof TSL.color,

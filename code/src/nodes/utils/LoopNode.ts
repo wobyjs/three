@@ -1,5 +1,5 @@
 import { Node } from '../../../three-types'
-import LoopNode, { Loop, Continue, Break, loop } from 'three/src/nodes/utils/LoopNode.js'
+import LoopNode, { Loop, Continue, Break } from 'three/src/nodes/utils/LoopNode.js'
 export * from 'three/src/nodes/utils/LoopNode.js'
 import { Three } from '../../../lib/3/three'
 import { consParams } from '../../../lib/3/consParams'
@@ -14,8 +14,7 @@ declare module '../../../lib/3/three'
 		// Factory and helper functions
 		Loop: typeof Loop,
 		Continue: typeof Continue,
-		Break: typeof Break,
-		loop: typeof loop // Deprecated
+		Break: typeof Break
 	}
 }
 
@@ -24,7 +23,6 @@ Three.LoopNode = LoopNode
 Three.Loop = Loop
 Three.Continue = Continue
 Three.Break = Break
-Three.loop = loop
 
 declare module 'woby' {
 	namespace JSX {
